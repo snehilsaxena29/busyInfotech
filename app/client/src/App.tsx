@@ -1,19 +1,47 @@
-import { Button } from '@/components/ui/button'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from '@/context/AuthContext';
+import { ProtectedRoute } from '@/components/ProtectedRoute';
+import { AppLayout } from '@/components/AppLayout';
+import { LoginPage } from '@/pages/LoginPage';
+import { DashboardPage } from '@/pages/DashboardPage';
+
+function ComingSoon({ title }: { title: string }) {
+  return (
+    <div className="space-y-2">
+      <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
+      <p className="text-muted-foreground">Coming in the next phase.</p>
+    </div>
+  );
+}
 
 export function App() {
   return (
-    <main className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-6">
-      <div className="max-w-md w-full space-y-4 text-center">
-        <h1 className="text-3xl font-bold tracking-tight">
-          Subscription Billing
-        </h1>
-        <p className="text-muted-foreground">
-          Monorepo scaffold ready: Express + Prisma (PostgreSQL) + React + Tailwind + shadcn/ui.
-        </p>
-        <Button>Get Started</Button>
-      </div>
-    </main>
-  )
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route element={<ProtectedRoute />}>
+            <Route element={<AppLayout />}>
+              <Route path="/" element={<DashboardPage />} />
+              <Route
+                path="/subscriptions"
+                element={<ComingSoon title="Subscriptions" />}
+              />
+              <Route
+                path="/invoices"
+                element={<ComingSoon title="Invoices" />}
+              />
+              <Route
+                path="/alerts"
+                element={<ComingSoon title="Overdue Alerts" />}
+              />
+            </Route>
+          </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
+  );
 }
 
-export default App
+export default App;
