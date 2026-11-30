@@ -1,6 +1,12 @@
 export type Role = 'BILLING_ADMIN' | 'ACCOUNT_MANAGER';
 export type BillingCycle = 'MONTHLY' | 'ANNUAL';
 export type InvoiceStatus = 'DRAFT' | 'ISSUED' | 'PAID' | 'VOID';
+export type InvoiceEventType =
+  | 'CREATED'
+  | 'STATUS_CHANGED'
+  | 'DUE_DATE_CHANGED'
+  | 'CREDIT_NOTE_ISSUED'
+  | 'NOTE_ADDED';
 
 export interface User {
   id: string;
@@ -62,4 +68,58 @@ export interface SubscriptionInvoiceSummary {
 
 export interface SubscriptionDetail extends Subscription {
   invoices: SubscriptionInvoiceSummary[];
+}
+
+export interface CreditNote {
+  id: string;
+  invoiceId: string;
+  amount: string;
+  reason: string;
+  issuedById: string;
+  createdAt: string;
+  issuedBy: Pick<User, 'id' | 'name' | 'email'>;
+}
+
+export interface InvoiceEvent {
+  id: string;
+  invoiceId: string;
+  type: InvoiceEventType;
+  oldStatus: InvoiceStatus | null;
+  newStatus: InvoiceStatus | null;
+  note: string | null;
+  amount: string | null;
+  creditNoteId: string | null;
+  actorId: string;
+  createdAt: string;
+  actor: Pick<User, 'id' | 'name' | 'email' | 'role'>;
+}
+
+export interface InvoiceDetail {
+  id: string;
+  subscriptionId: string;
+  periodStart: string;
+  periodEnd: string;
+  amount: string;
+  dueDate: string;
+  status: InvoiceStatus;
+  isOverdue: boolean;
+  issuedAt: string | null;
+  paidAt: string | null;
+  voidedAt: string | null;
+  voidReason: string | null;
+  alertDismissedAt: string | null;
+  createdById: string;
+  createdAt: string;
+  updatedAt: string;
+  subscription: {
+    id: string;
+    customerName: string;
+    billingEmail: string;
+    planName: string;
+    billingCycle: BillingCycle;
+    owner: Pick<User, 'id' | 'name' | 'email'>;
+  };
+  createdBy: Pick<User, 'id' | 'name' | 'email'>;
+  creditNotes: CreditNote[];
+  events: InvoiceEvent[];
 }

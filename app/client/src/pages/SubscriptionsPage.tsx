@@ -171,6 +171,11 @@ export function SubscriptionsPage() {
                           Owner
                         </span>
                       )}
+                      {sub.collaborators.some((c) => c.userId === user?.id) && (
+                        <span className="text-xs text-primary font-medium">
+                          Collaborator
+                        </span>
+                      )}
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-1 text-sm text-muted-foreground">

@@ -5,6 +5,7 @@ import {
   ArchiveRestore,
   ArrowLeft,
   Pencil,
+  Plus,
   UserPlus,
   X,
 } from 'lucide-react';
@@ -29,6 +30,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { SubscriptionFormDialog } from '@/components/SubscriptionFormDialog';
+import { InvoiceFormDialog } from '@/components/InvoiceFormDialog';
+import { InvoiceStatusBadge } from '@/components/InvoiceStatusBadge';
 
 export function SubscriptionDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -43,6 +46,7 @@ export function SubscriptionDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [editOpen, setEditOpen] = useState(false);
+  const [invoiceDialogOpen, setInvoiceDialogOpen] = useState(false);
   const [collabBusy, setCollabBusy] = useState(false);
 
   const fetchDetail = useCallback(async () => {
@@ -332,16 +336,28 @@ export function SubscriptionDetailPage() {
       </div>
 
       <Card>
-        <CardHeader>
-          <CardTitle>Invoices ({subscription.invoices.length})</CardTitle>
-          <CardDescription>
-            All invoices recorded for this subscription.
-          </CardDescription>
+        <CardHeader className="flex flex-row items-center justify-between gap-4">
+          <div>
+            <CardTitle>Invoices ({subscription.invoices.length})</CardTitle>
+            <CardDescription>
+              All invoices recorded for this subscription.
+            </CardDescription>
+          </div>
+          {!subscription.archivedAt && (
+            <Button
+              size="sm"
+              className="gap-1.5"
+              onClick={() => setInvoiceDialogOpen(true)}
+            >
+              <Plus className="h-4 w-4" />
+              New Invoice
+            </Button>
+          )}
         </CardHeader>
         <CardContent>
           {subscription.invoices.length === 0 ? (
             <div className="py-8 text-center text-sm text-muted-foreground">
-              No invoices yet for this subscription. Invoice creation &amp; lifecycle actions will be added in Phase 4.
+              No invoices yet for this subscription.
             </div>
           ) : (
             <Table>
@@ -351,21 +367,38 @@ export function SubscriptionDetailPage() {
                   <TableHead>Amount</TableHead>
                   <TableHead>Due Date</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Details</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {subscription.invoices.map((inv) => (
                   <TableRow key={inv.id}>
                     <TableCell>
-                      {inv.periodStart.slice(0, 10)} →{' '}
-                      {inv.periodEnd.slice(0, 10)}
+                      <Link
+                        to={`/invoices/${inv.id}`}
+                        className="font-medium text-primary hover:underline"
+                      >
+                        {inv.periodStart.slice(0, 10)} →{' '}
+                        {inv.periodEnd.slice(0, 10)}
+                      </Link>
                     </TableCell>
                     <TableCell className="font-mono">
                       ${Number(inv.amount).toFixed(2)}
                     </TableCell>
                     <TableCell>{inv.dueDate.slice(0, 10)}</TableCell>
                     <TableCell>
-                      <Badge variant="outline">{inv.status}</Badge>
+                      <InvoiceStatusBadge
+                        status={inv.status}
+                        dueDate={inv.dueDate}
+                      />
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Link
+                        to={`/invoices/${inv.id}`}
+                        className="text-sm text-primary hover:underline"
+                      >
+                        Open
+                      </Link>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -379,6 +412,14 @@ export function SubscriptionDetailPage() {
         open={editOpen}
         onOpenChange={setEditOpen}
         subscription={subscription}
+        onSaved={() => fetchDetail()}
+      />
+
+      <InvoiceFormDialog
+        open={invoiceDialogOpen}
+        onOpenChange={setInvoiceDialogOpen}
+        subscriptionId={subscription.id}
+        defaultPrice={subscription.price}
         onSaved={() => fetchDetail()}
       />
     </div>
