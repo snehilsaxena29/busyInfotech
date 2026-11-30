@@ -4,6 +4,8 @@ import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { AppLayout } from '@/components/AppLayout';
 import { LoginPage } from '@/pages/LoginPage';
 import { DashboardPage } from '@/pages/DashboardPage';
+import { SubscriptionsPage } from '@/pages/SubscriptionsPage';
+import { SubscriptionDetailPage } from '@/pages/SubscriptionDetailPage';
 
 function ComingSoon({ title }: { title: string }) {
   return (
@@ -23,9 +25,10 @@ export function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
               <Route path="/" element={<DashboardPage />} />
+              <Route path="/subscriptions" element={<SubscriptionsPage />} />
               <Route
-                path="/subscriptions"
-                element={<ComingSoon title="Subscriptions" />}
+                path="/subscriptions/:id"
+                element={<SubscriptionDetailPage />}
               />
               <Route
                 path="/invoices"

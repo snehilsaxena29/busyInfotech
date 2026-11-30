@@ -3,6 +3,7 @@ import express from 'express';
 import cors from 'cors';
 import { authRouter } from './routes/auth.js';
 import { usersRouter } from './routes/users.js';
+import { subscriptionsRouter } from './routes/subscriptions.js';
 import { errorHandler } from './lib/errors.js';
 
 const app = express();
@@ -22,6 +23,7 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api/auth', authRouter);
 app.use('/api/users', usersRouter);
+app.use('/api/subscriptions', subscriptionsRouter);
 
 app.use(errorHandler);
 
