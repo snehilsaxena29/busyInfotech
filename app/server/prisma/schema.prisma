@@ -1,0 +1,146 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+
+enum Role {
+  BILLING_ADMIN
+  ACCOUNT_MANAGER
+}
+
+enum BillingCycle {
+  MONTHLY
+  ANNUAL
+}
+
+enum InvoiceStatus {
+  DRAFT
+  ISSUED
+  PAID
+  VOID
+}
+
+enum InvoiceEventType {
+  CREATED
+  STATUS_CHANGED
+  DUE_DATE_CHANGED
+  CREDIT_NOTE_ISSUED
+  NOTE_ADDED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         Role     @default(ACCOUNT_MANAGER)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  ownedSubscriptions Subscription[]             @relation("SubscriptionOwner")
+  collaborations     SubscriptionCollaborator[]
+  createdInvoices    Invoice[]                  @relation("InvoiceCreator")
+  issuedCreditNotes  CreditNote[]               @relation("CreditNoteIssuer")
+  invoiceEvents      InvoiceEvent[]             @relation("EventActor")
+}
+
+model Subscription {
+  id           String       @id @default(uuid())
+  customerName String
+  billingEmail String
+  planName     String
+  billingCycle BillingCycle
+  price        Decimal      @db.Decimal(12, 2)
+  startDate    DateTime     @db.Date
+  archivedAt   DateTime?
+  ownerId      String
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  owner         User                       @relation("SubscriptionOwner", fields: [ownerId], references: [id])
+  collaborators SubscriptionCollaborator[]
+  invoices      Invoice[]
+
+  @@index([ownerId])
+  @@index([archivedAt])
+  @@index([customerName])
+  @@index([billingEmail])
+}
+
+model SubscriptionCollaborator {
+  subscriptionId String
+  userId         String
+  createdAt      DateTime @default(now())
+
+  subscription Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([subscriptionId, userId])
+  @@index([userId])
+}
+
+model Invoice {
+  id               String        @id @default(uuid())
+  subscriptionId   String
+  periodStart      DateTime      @db.Date
+  periodEnd        DateTime      @db.Date
+  amount           Decimal       @db.Decimal(12, 2)
+  dueDate          DateTime      @db.Date
+  status           InvoiceStatus @default(DRAFT)
+  issuedAt         DateTime?
+  paidAt           DateTime?
+  voidedAt         DateTime?
+  voidReason       String?
+  alertDismissedAt DateTime?
+  createdById      String
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  subscription Subscription   @relation(fields: [subscriptionId], references: [id])
+  createdBy    User           @relation("InvoiceCreator", fields: [createdById], references: [id])
+  creditNotes  CreditNote[]
+  events       InvoiceEvent[]
+
+  @@index([subscriptionId])
+  @@index([status, dueDate])
+  @@index([dueDate])
+  @@index([subscriptionId, periodStart, periodEnd])
+}
+
+model CreditNote {
+  id         String   @id @default(uuid())
+  invoiceId  String
+  amount     Decimal  @db.Decimal(12, 2)
+  reason     String
+  issuedById String
+  createdAt  DateTime @default(now())
+
+  invoice  Invoice        @relation(fields: [invoiceId], references: [id])
+  issuedBy User           @relation("CreditNoteIssuer", fields: [issuedById], references: [id])
+  events   InvoiceEvent[]
+
+  @@index([invoiceId])
+}
+
+model InvoiceEvent {
+  id           String           @id @default(uuid())
+  invoiceId    String
+  type         InvoiceEventType
+  oldStatus    InvoiceStatus?
+  newStatus    InvoiceStatus?
+  note         String?
+  amount       Decimal?         @db.Decimal(12, 2)
+  creditNoteId String?
+  actorId      String
+  createdAt    DateTime         @default(now())
+
+  invoice    Invoice     @relation(fields: [invoiceId], references: [id])
+  creditNote CreditNote? @relation(fields: [creditNoteId], references: [id])
+  actor      User        @relation("EventActor", fields: [actorId], references: [id])
+
+  @@index([invoiceId, createdAt])
+}
