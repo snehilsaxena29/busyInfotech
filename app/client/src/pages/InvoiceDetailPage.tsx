@@ -13,6 +13,7 @@ import {
 import { api, ApiError } from '@/lib/api';
 import type { InvoiceDetail, InvoiceEvent } from '@/lib/types';
 import { useAuth } from '@/context/AuthContext';
+import { useAlerts } from '@/context/AlertsContext';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -52,6 +53,7 @@ function formatEventTitle(ev: InvoiceEvent): string {
 export function InvoiceDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
+  const { refreshAlerts } = useAlerts();
   const isAdmin = user?.role === 'BILLING_ADMIN';
 
   const [invoice, setInvoice] = useState<InvoiceDetail | null>(null);
@@ -94,7 +96,7 @@ export function InvoiceDetailPage() {
     setError(null);
     try {
       await fn();
-      await fetchInvoice();
+      await Promise.all([fetchInvoice(), refreshAlerts()]);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Action failed');
     } finally {
@@ -421,7 +423,7 @@ export function InvoiceDetailPage() {
         onOpenChange={setEditOpen}
         subscriptionId={invoice.subscriptionId}
         invoice={invoice}
-        onSaved={() => fetchInvoice()}
+        onSaved={() => Promise.all([fetchInvoice(), refreshAlerts()])}
       />
 
       <Dialog open={voidOpen} onOpenChange={setVoidOpen}>

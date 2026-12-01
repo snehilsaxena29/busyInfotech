@@ -7,6 +7,7 @@ import {
   Repeat,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { useAlerts } from '@/context/AlertsContext';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ThemeVoiceToggle } from '@/components/ThemeVoiceToggle';
@@ -20,6 +21,7 @@ const navItems = [
 
 export function AppLayout() {
   const { user, logout } = useAuth();
+  const { alertCount } = useAlerts();
 
   return (
     <div className="min-h-screen bg-muted/30 flex flex-col md:flex-row">
@@ -50,7 +52,15 @@ export function AppLayout() {
                   }
                 >
                   <Icon className="h-4 w-4" />
-                  <span>{item.label}</span>
+                  <span className="flex-1">{item.label}</span>
+                  {item.to === '/alerts' && alertCount > 0 && (
+                    <Badge
+                      variant="destructive"
+                      className="px-1.5 py-0 text-xs min-w-5 justify-center"
+                    >
+                      {alertCount}
+                    </Badge>
+                  )}
                 </NavLink>
               );
             })}
