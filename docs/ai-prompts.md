@@ -99,3 +99,31 @@ Added a "Collaborator" label on `SubscriptionsPage` for shared subscriptions and
 
 **What I verified:**
 Ran `npx prisma db seed` against the remote Neon PostgreSQL database and confirmed the demo records were created cleanly.
+
+---
+
+## Phase 6: Server-Side Invoice Search, Filter, Sort & Pagination
+
+### Prompt 6.1 — Finding Invoices on the Server
+**Prompt:**
+> Build server-side invoice search (customer name and billing email), filters (status, overdue, owning account manager), sorting (due date, amount, status), and pagination with total match counts, plus the `InvoicesPage` UI.
+
+**What I got:**
+`listInvoices` in `invoiceService.ts` wired to `GET /api/invoices` (scoped to owned/collaborated subscriptions for Account Managers) and `InvoicesPage.tsx` with a debounced search bar, filter dropdowns, sortable column headers, and Previous/Next pagination.
+
+**What I verified:**
+Confirmed `npm run build` compiled cleanly and verified pagination (`14` total invoices across 2 pages), search (`acme`), and overdue filters against the running server.
+
+---
+
+## Phase 7: Bulk Generation, CSV Export & Theme Toggle
+
+### Prompt 7.1 — Bulk Invoice Generation, Receivables CSV & Voice Theme Toggle
+**Prompt:**
+> Implement bulk invoice generation with a per-subscription report (generated/skipped/failed), receivables CSV export, a React-only light/dark mode toggle using `useState`, `useEffect`, and `SpeechRecognition`, and expand dummy seed data for testing.
+
+**What I got:**
+`POST /api/invoices/bulk-generate` and `GET /api/invoices/export/receivables` (`BILLING_ADMIN` only), report modal and CSV download button on `InvoicesPage.tsx`, `ThemeVoiceToggle.tsx`, and an expanded `seed.ts` dataset (10 subscriptions, 14 invoices).
+
+**What I noted / reviewed:**
+Reviewed edge cases in `bulkGenerateCurrentPeriodInvoices` (per-subscription `try/catch` isolation vs. simultaneous-request race-condition trade-offs) and noted that `ThemeVoiceToggle.tsx` does not show an error message if `recognition.start()` throws synchronously.

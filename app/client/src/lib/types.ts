@@ -154,3 +154,23 @@ export interface InvoiceListResponse {
     totalPages: number;
   };
 }
+
+export interface BulkGenerateItemResult {
+  subscriptionId: string;
+  customerName: string;
+  planName: string;
+  billingCycle: BillingCycle;
+  status: 'generated' | 'skipped' | 'failed';
+  invoiceId?: string;
+  reason?: string;
+}
+
+export interface BulkGenerateReport {
+  summary: {
+    total: number;
+    generated: number;
+    skipped: number;
+    failed: number;
+  };
+  results: BulkGenerateItemResult[];
+}

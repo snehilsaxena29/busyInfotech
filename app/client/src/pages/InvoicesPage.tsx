@@ -6,18 +6,30 @@ import {
   ArrowUpDown,
   ChevronLeft,
   ChevronRight,
+  Download,
+  Play,
   Search,
   X,
 } from 'lucide-react';
 import { api, ApiError } from '@/lib/api';
+import { useAuth } from '@/context/AuthContext';
 import type {
+  BulkGenerateReport,
   InvoiceListItem,
   InvoiceListResponse,
   InvoiceStatus,
   User,
 } from '@/lib/types';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import {
   Table,
@@ -33,10 +45,18 @@ type SortBy = 'dueDate' | 'amount' | 'status';
 type SortOrder = 'asc' | 'desc';
 
 export function InvoicesPage() {
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'BILLING_ADMIN';
+
   const [invoices, setInvoices] = useState<InvoiceListItem[]>([]);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [users, setUsers] = useState<User[]>([]);
+
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [csvBusy, setCsvBusy] = useState(false);
+  const [bulkReport, setBulkReport] = useState<BulkGenerateReport | null>(null);
+  const [reportOpen, setReportOpen] = useState(false);
 
   const [searchInput, setSearchInput] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -130,17 +150,78 @@ export function InvoicesPage() {
     );
   }
 
+  async function handleBulkGenerate() {
+    setBulkBusy(true);
+    setError(null);
+    try {
+      const report = await api.post<BulkGenerateReport>(
+        '/api/invoices/bulk-generate'
+      );
+      setBulkReport(report);
+      setReportOpen(true);
+      await fetchInvoices();
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Failed to bulk-generate invoices'
+      );
+    } finally {
+      setBulkBusy(false);
+    }
+  }
+
+  async function handleExportCsv() {
+    setCsvBusy(true);
+    setError(null);
+    try {
+      await api.download('/api/invoices/export/receivables', 'receivables.csv');
+    } catch (err) {
+      setError(
+        err instanceof ApiError ? err.message : 'Failed to export receivables'
+      );
+    } finally {
+      setCsvBusy(false);
+    }
+  }
+
   const hasFilters = Boolean(debouncedSearch || status || overdue || ownerId);
   const startItem = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const endItem = Math.min(page * pageSize, total);
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold tracking-tight">Invoices</h2>
-        <p className="text-muted-foreground text-sm">
-          Search, filter, and sort invoices across all subscriptions you can access.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight">Invoices</h2>
+          <p className="text-muted-foreground text-sm">
+            Search, filter, and sort invoices across all subscriptions you can access.
+          </p>
+        </div>
+
+        {isAdmin && (
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-1.5"
+              disabled={csvBusy}
+              onClick={handleExportCsv}
+            >
+              <Download className="h-4 w-4" />
+              {csvBusy ? 'Exporting...' : 'Export Receivables CSV'}
+            </Button>
+            <Button
+              size="sm"
+              className="gap-1.5"
+              disabled={bulkBusy}
+              onClick={handleBulkGenerate}
+            >
+              <Play className="h-4 w-4" />
+              {bulkBusy ? 'Generating...' : 'Bulk Generate Invoices'}
+            </Button>
+          </div>
+        )}
       </div>
 
       <Card>
@@ -357,6 +438,95 @@ export function InvoicesPage() {
           )}
         </CardContent>
       </Card>
+
+      <Dialog open={reportOpen} onOpenChange={setReportOpen}>
+        <DialogContent className="sm:max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Bulk Invoice Generation Report</DialogTitle>
+            <DialogDescription>
+              {bulkReport
+                ? `Processed ${bulkReport.summary.total} active subscription(s): ${bulkReport.summary.generated} generated, ${bulkReport.summary.skipped} skipped, ${bulkReport.summary.failed} failed.`
+                : ''}
+            </DialogDescription>
+          </DialogHeader>
+
+          {bulkReport && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-3 gap-3 text-center">
+                <div className="rounded-md border p-3">
+                  <div className="text-xs text-muted-foreground">Generated</div>
+                  <div className="text-xl font-bold">
+                    {bulkReport.summary.generated}
+                  </div>
+                </div>
+                <div className="rounded-md border p-3">
+                  <div className="text-xs text-muted-foreground">Skipped</div>
+                  <div className="text-xl font-bold">
+                    {bulkReport.summary.skipped}
+                  </div>
+                </div>
+                <div className="rounded-md border p-3">
+                  <div className="text-xs text-muted-foreground">Failed</div>
+                  <div className="text-xl font-bold">
+                    {bulkReport.summary.failed}
+                  </div>
+                </div>
+              </div>
+
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Customer</TableHead>
+                    <TableHead>Plan</TableHead>
+                    <TableHead>Result</TableHead>
+                    <TableHead>Details</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {bulkReport.results.map((item) => (
+                    <TableRow key={item.subscriptionId}>
+                      <TableCell className="font-medium">
+                        {item.customerName}
+                      </TableCell>
+                      <TableCell className="text-sm text-muted-foreground">
+                        {item.planName} ({item.billingCycle})
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          variant={
+                            item.status === 'generated'
+                              ? 'default'
+                              : item.status === 'skipped'
+                                ? 'secondary'
+                                : 'destructive'
+                          }
+                          className="capitalize"
+                        >
+                          {item.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-sm text-muted-foreground">
+                        {item.reason ? (
+                          item.reason
+                        ) : item.invoiceId ? (
+                          <Link
+                            to={`/invoices/${item.invoiceId}`}
+                            className="text-primary hover:underline"
+                          >
+                            Open Draft
+                          </Link>
+                        ) : (
+                          '—'
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

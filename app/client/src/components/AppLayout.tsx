@@ -9,6 +9,7 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { ThemeVoiceToggle } from '@/components/ThemeVoiceToggle';
 
 const navItems = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -57,6 +58,7 @@ export function AppLayout() {
         </div>
 
         <div className="p-4 border-t space-y-3">
+          <ThemeVoiceToggle />
           {user && (
             <div className="space-y-1">
               <div className="text-sm font-medium truncate">{user.name}</div>

@@ -34,3 +34,9 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 - **Chose:** Saving every invoice change and credit note in its own uneditable history table (`InvoiceEvent` and `CreditNote`) inside the same database transaction as the invoice update.
 - **Rejected:** Storing history in a plain text/JSON field on the invoice, or letting admins edit paid invoices directly.
 - **Why:** Paid invoices must never be altered, and the activity timeline cannot be edited or deleted by anyone. Saving the invoice change and its history entry together in one transaction guarantees they never get out of sync.
+
+## Decision 6
+
+- **Chose:** Checking for existing non-void invoices in application code before creating each bulk-generated invoice, rather than adding a database-level unique index or locking the table.
+- **Rejected:** Adding a PostgreSQL partial unique index (`WHERE status != 'VOID'`) or running bulk generation with `Serializable` transaction locking.
+- **Why:** Prisma does not support partial unique indexes directly in `schema.prisma` (requiring raw SQL migrations that can conflict with future schema changes), a strict unique index would also block Account Managers from manually creating a second invoice for the same period, and heavy transaction locking slows down other invoice writes. Because bulk generation is an infrequent, admin-only action by a small team, the low risk of two admins clicking the button at the exact same millisecond is an acceptable trade-off.

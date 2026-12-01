@@ -3,8 +3,10 @@ import { z } from 'zod';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import {
   addInvoiceNote,
+  bulkGenerateCurrentPeriodInvoices,
   createCreditNote,
   createInvoice,
+  exportReceivablesCsv,
   getInvoiceWithAccess,
   isInvoiceOverdue,
   issueInvoice,
@@ -80,6 +82,37 @@ invoicesRouter.get('/', async (req, res, next) => {
     next(err);
   }
 });
+
+invoicesRouter.post(
+  '/bulk-generate',
+  requireRole('BILLING_ADMIN'),
+  async (req, res, next) => {
+    try {
+      const report = await bulkGenerateCurrentPeriodInvoices(req.user!);
+      res.json(report);
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+invoicesRouter.get(
+  '/export/receivables',
+  requireRole('BILLING_ADMIN'),
+  async (_req, res, next) => {
+    try {
+      const csv = await exportReceivablesCsv();
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader(
+        'Content-Disposition',
+        'attachment; filename="receivables.csv"'
+      );
+      res.send(csv);
+    } catch (err) {
+      next(err);
+    }
+  }
+);
 
 invoicesRouter.get('/:id', async (req, res, next) => {
   try {

@@ -2,7 +2,7 @@
 
 ## Moving pieces and how they talk to each other
 - **Client (`app/client`)**: React + TypeScript + Vite single-page application styled with Tailwind CSS and `shadcn/ui`. Communicates with the backend over HTTPS using JSON REST endpoints (`/api/*`) and attaches a JWT `Authorization: Bearer <token>` header for authenticated requests.
-- **Server (`app/server`)**: Express + TypeScript REST API structured into routes (`auth`, `users`, `subscriptions`, `invoices`), middleware (JWT auth, role/ownership guards, Zod request validation, centralized error handling), and domain services (`invoiceService` state machine + transactional audit logging). Talks to PostgreSQL via Prisma Client.
+- **Server (`app/server`)**: Express + TypeScript REST API structured into routes (`auth`, `users`, `subscriptions`, `invoices`), middleware (JWT auth, role/ownership guards, Zod request validation, centralized error handling), and domain services (`invoiceService` state machine, transactional audit logging, server-side search/filter/sort/pagination, bulk invoice generation, and receivables CSV export). Talks to PostgreSQL via Prisma Client.
 - **Database**: Managed PostgreSQL (Neon) storing users, subscriptions, collaborators, invoices, credit notes, and the append-only invoice event timeline.
 
 ## Where each piece runs

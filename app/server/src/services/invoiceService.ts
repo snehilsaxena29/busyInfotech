@@ -505,3 +505,197 @@ export async function addInvoiceNote(
     },
   });
 }
+
+export interface BulkGenerateItemResult {
+  subscriptionId: string;
+  customerName: string;
+  planName: string;
+  billingCycle: 'MONTHLY' | 'ANNUAL';
+  status: 'generated' | 'skipped' | 'failed';
+  invoiceId?: string;
+  reason?: string;
+}
+
+function getCurrentPeriodForCycle(cycle: 'MONTHLY' | 'ANNUAL') {
+  const now = new Date();
+  const y = now.getUTCFullYear();
+  const m = now.getUTCMonth();
+
+  if (cycle === 'ANNUAL') {
+    const periodStart = new Date(Date.UTC(y, 0, 1));
+    const periodEnd = new Date(Date.UTC(y, 11, 31));
+    const dueDate = new Date(Date.UTC(y, 0, 15));
+    return { periodStart, periodEnd, dueDate };
+  }
+
+  const periodStart = new Date(Date.UTC(y, m, 1));
+  const periodEnd = new Date(Date.UTC(y, m + 1, 0));
+  const dueDate = new Date(Date.UTC(y, m, 15));
+  return { periodStart, periodEnd, dueDate };
+}
+
+export async function bulkGenerateCurrentPeriodInvoices(user: AuthUser) {
+  const activeSubscriptions = await prisma.subscription.findMany({
+    where: { archivedAt: null },
+    orderBy: { customerName: 'asc' },
+  });
+
+  const results: BulkGenerateItemResult[] = [];
+
+  for (const sub of activeSubscriptions) {
+    try {
+      const { periodStart, periodEnd, dueDate } = getCurrentPeriodForCycle(
+        sub.billingCycle
+      );
+
+      if (sub.startDate > periodEnd) {
+        results.push({
+          subscriptionId: sub.id,
+          customerName: sub.customerName,
+          planName: sub.planName,
+          billingCycle: sub.billingCycle,
+          status: 'skipped',
+          reason: 'Subscription start date is after the current period',
+        });
+        continue;
+      }
+
+      const existing = await prisma.invoice.findFirst({
+        where: {
+          subscriptionId: sub.id,
+          periodStart,
+          periodEnd,
+          status: { not: 'VOID' },
+        },
+        select: { id: true },
+      });
+
+      if (existing) {
+        results.push({
+          subscriptionId: sub.id,
+          customerName: sub.customerName,
+          planName: sub.planName,
+          billingCycle: sub.billingCycle,
+          status: 'skipped',
+          invoiceId: existing.id,
+          reason: 'Invoice already exists for this billing period',
+        });
+        continue;
+      }
+
+      const created = await prisma.$transaction(async (tx) => {
+        const inv = await tx.invoice.create({
+          data: {
+            subscriptionId: sub.id,
+            periodStart,
+            periodEnd,
+            amount: sub.price,
+            dueDate,
+            status: 'DRAFT',
+            createdById: user.id,
+          },
+        });
+
+        await tx.invoiceEvent.create({
+          data: {
+            invoiceId: inv.id,
+            type: 'CREATED',
+            newStatus: 'DRAFT',
+            amount: inv.amount,
+            note: `Bulk-generated draft invoice for ${periodStart.toISOString().slice(0, 10)} to ${periodEnd.toISOString().slice(0, 10)}`,
+            actorId: user.id,
+          },
+        });
+
+        return inv;
+      });
+
+      results.push({
+        subscriptionId: sub.id,
+        customerName: sub.customerName,
+        planName: sub.planName,
+        billingCycle: sub.billingCycle,
+        status: 'generated',
+        invoiceId: created.id,
+      });
+    } catch (err) {
+      results.push({
+        subscriptionId: sub.id,
+        customerName: sub.customerName,
+        planName: sub.planName,
+        billingCycle: sub.billingCycle,
+        status: 'failed',
+        reason: err instanceof Error ? err.message : 'Unexpected error',
+      });
+    }
+  }
+
+  return {
+    summary: {
+      total: results.length,
+      generated: results.filter((r) => r.status === 'generated').length,
+      skipped: results.filter((r) => r.status === 'skipped').length,
+      failed: results.filter((r) => r.status === 'failed').length,
+    },
+    results,
+  };
+}
+
+function escapeCsvCell(value: string): string {
+  if (/[",\n\r]/.test(value)) {
+    return `"${value.replace(/"/g, '""')}"`;
+  }
+  return value;
+}
+
+export async function exportReceivablesCsv(): Promise<string> {
+  const receivables = await prisma.invoice.findMany({
+    where: { status: 'ISSUED' },
+    orderBy: { dueDate: 'asc' },
+    include: {
+      subscription: {
+        select: {
+          customerName: true,
+          billingEmail: true,
+          planName: true,
+          billingCycle: true,
+        },
+      },
+    },
+  });
+
+  const headers = [
+    'Invoice ID',
+    'Customer Name',
+    'Billing Email',
+    'Plan',
+    'Billing Cycle',
+    'Period Start',
+    'Period End',
+    'Amount',
+    'Due Date',
+    'Status',
+    'Overdue',
+  ];
+
+  const rows = receivables.map((inv) => {
+    const overdue = isInvoiceOverdue(inv) ? 'Yes' : 'No';
+    return [
+      inv.id,
+      inv.subscription.customerName,
+      inv.subscription.billingEmail,
+      inv.subscription.planName,
+      inv.subscription.billingCycle,
+      inv.periodStart.toISOString().slice(0, 10),
+      inv.periodEnd.toISOString().slice(0, 10),
+      inv.amount.toFixed(2),
+      inv.dueDate.toISOString().slice(0, 10),
+      inv.status,
+      overdue,
+    ]
+      .map(escapeCsvCell)
+      .join(',');
+  });
+
+  return [headers.join(','), ...rows].join('\r\n');
+}
