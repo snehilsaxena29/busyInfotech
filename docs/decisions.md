@@ -40,3 +40,9 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 - **Chose:** Checking for existing non-void invoices in application code before creating each bulk-generated invoice, rather than adding a database-level unique index or locking the table.
 - **Rejected:** Adding a PostgreSQL partial unique index (`WHERE status != 'VOID'`) or running bulk generation with `Serializable` transaction locking.
 - **Why:** Prisma does not support partial unique indexes directly in `schema.prisma` (requiring raw SQL migrations that can conflict with future schema changes), a strict unique index would also block Account Managers from manually creating a second invoice for the same period, and heavy transaction locking slows down other invoice writes. Because bulk generation is an infrequent, admin-only action by a small team, the low risk of two admins clicking the button at the exact same millisecond is an acceptable trade-off.
+
+## Decision 7
+
+- **Chose:** Loading the viewer's accessible invoices in a single database query and computing the dashboard totals, breakdowns, and 8-week chart in one loop using `Prisma.Decimal`.
+- **Rejected:** Running 6 or more separate `COUNT`/`SUM`/`GROUP BY` database queries on every dashboard load.
+- **Why:** For a few hundred customers, one database query + a single in-memory loop is simpler, avoids multiple round-trips to the remote database, and keeps exact decimal math. At 100x more data, we would replace this with SQL `GROUP BY` and conditional `SUM` queries in PostgreSQL.

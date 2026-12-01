@@ -174,3 +174,30 @@ export interface BulkGenerateReport {
   };
   results: BulkGenerateItemResult[];
 }
+
+export interface DashboardData {
+  headlines: {
+    issuedThisMonthCount: number;
+    issuedThisMonthAmount: string;
+    revenueCollectedThisMonth: string;
+    receivablesCount: number;
+    receivablesAmount: string;
+    overdueCount: number;
+    overdueAmount: string;
+  };
+  byStatus: Array<{
+    status: InvoiceStatus;
+    count: number;
+    totalAmount: string;
+  }>;
+  byPlan: Array<{
+    planName: string;
+    count: number;
+    totalAmount: string;
+  }>;
+  weeklyRevenue: Array<{
+    weekStart: string;
+    label: string;
+    revenue: number;
+  }>;
+}

@@ -127,3 +127,17 @@ Confirmed `npm run build` compiled cleanly and verified pagination (`14` total i
 
 **What I noted / reviewed:**
 Reviewed edge cases in `bulkGenerateCurrentPeriodInvoices` (per-subscription `try/catch` isolation vs. simultaneous-request race-condition trade-offs) and noted that `ThemeVoiceToggle.tsx` does not show an error message if `recognition.start()` throws synchronously.
+
+---
+
+## Phase 8: Dashboard
+
+### Prompt 8.1 — Dashboard Aggregations, Breakdowns & 8-Week Chart
+**Prompt:**
+> Build the Dashboard backend (`/api/dashboard`) and frontend (`DashboardPage.tsx`) with headline numbers (issued this month, collected this month, receivables, overdue), breakdowns by status and plan, and an 8-week revenue chart.
+
+**What I got:**
+`dashboardService.ts` + `/api/dashboard` route computing role-scoped metrics with `Prisma.Decimal`, plus `DashboardPage.tsx` with 4 KPI cards, a Recharts bar chart for the last 8 weeks, and status/plan breakdown tables.
+
+**What I verified:**
+Reviewed how each headline metric is calculated (`issuedAt` for issued this month, `paidAt` for collected, `ISSUED` for receivables, `ISSUED` + `dueDate < today` for overdue) and verified `npm run build` passes cleanly.

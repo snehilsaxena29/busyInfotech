@@ -40,7 +40,7 @@
 | Phase 4: Invoices, Lifecycle & Timeline | ~2.0 hrs | ~0.75 hrs | Create/edit invoices, status rules (`Draft → Issued → Paid` / `Void`), credit notes, and uneditable activity history. |
 | Phase 5: Search, Filter, Sort, Paginate | ~1.0 hr | ~0.5 hrs | Server-side invoice search, status/overdue/owner filters, sortable columns, and pagination. |
 | Phase 6: Bulk Generation & CSV | ~1.0 hr | ~0.75 hrs | Admin-only bulk invoice generator with per-subscription report, receivables CSV export, and voice/manual theme toggle. |
-| Phase 7: Dashboard & Overdue Alerts | ~1.5 hrs | *Pending* | |
+| Phase 7: Dashboard & Overdue Alerts | ~1.5 hrs | ~0.5 hrs (Dashboard) | Dashboard KPIs, status/plan breakdowns, and 8-week Recharts bar chart complete; Overdue Alerts next. |
 | Phase 8: Seed, Deploy & Docs | ~2.0 hrs | *Pending* | |
 
 ## What we cut when running short
