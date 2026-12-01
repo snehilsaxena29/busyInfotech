@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+﻿import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -186,7 +186,7 @@ export function InvoiceDetailPage() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-center gap-3 flex-wrap">
             <h2 className="text-2xl font-bold tracking-tight">
-              Invoice — {invoice.subscription.customerName}
+              Invoice - {invoice.subscription.customerName}
             </h2>
             <InvoiceStatusBadge
               status={invoice.status}

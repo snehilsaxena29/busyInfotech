@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+﻿import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowDown,
@@ -516,7 +516,7 @@ export function InvoicesPage() {
                             Open Draft
                           </Link>
                         ) : (
-                          '—'
+                          '-'
                         )}
                       </TableCell>
                     </TableRow>

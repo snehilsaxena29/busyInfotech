@@ -1,4 +1,4 @@
-import { Prisma, type InvoiceStatus } from '@prisma/client';
+﻿import { Prisma, type InvoiceStatus } from '@prisma/client';
 import { prisma } from '../lib/prisma.js';
 import { AppError } from '../lib/errors.js';
 import { assertSubscriptionAccess, type AuthUser } from '../middleware/auth.js';
@@ -402,7 +402,7 @@ export async function voidInvoice(
   if (existing.status === 'PAID') {
     throw new AppError(
       400,
-      'Cannot void a Paid invoice. Paid invoices are immutable — issue a credit note instead.'
+      'Cannot void a Paid invoice. Paid invoices are immutable - issue a credit note instead.'
     );
   }
 

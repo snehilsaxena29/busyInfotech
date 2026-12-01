@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   Clock,
@@ -163,7 +163,7 @@ export function DashboardPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Revenue Collected — Last 8 Weeks</CardTitle>
+          <CardTitle>Revenue Collected - Last 8 Weeks</CardTitle>
           <CardDescription>
             Weekly totals of invoices marked Paid over the last 8 weeks.
           </CardDescription>

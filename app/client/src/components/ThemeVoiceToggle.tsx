@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { Mic, MicOff, Moon, Sun } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -79,7 +79,7 @@ export function ThemeVoiceToggle() {
         setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
         setStatusMsg('Toggled theme');
       } else {
-        setStatusMsg(`Heard "${transcript}" — say "dark" or "light"`);
+        setStatusMsg(`Heard "${transcript}" - say "dark" or "light"`);
       }
     };
 

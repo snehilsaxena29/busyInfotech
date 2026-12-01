@@ -1,20 +1,20 @@
-# Plan
+﻿# Plan
 
 **Target timeline:** 2-day sprint (~12 hours total, ~6 hours/day) to complete all 10 core goals, deploy to free-tier hosting, and finalize documentation.
 
 ## How the work is split across 2 days
 
-### Day 1 (~6 hours) — Foundation, Auth, Subscriptions & Core Invoicing
+### Day 1 (~6 hours) - Foundation, Auth, Subscriptions & Core Invoicing
 - **Session 1.1: Project Setup & Schema** *(~1.5 hrs est.)*
   - Monorepo scaffold (`app/server` + `app/client`), Tailwind + `shadcn/ui`, full PostgreSQL Prisma schema, initial Neon migration.
 - **Session 1.2: Auth & Roles (Goal 1)** *(~1.5 hrs est.)*
   - Register/login endpoints, bcrypt password hashing, JWT middleware, server-side role/ownership guards, login UI & auth context.
 - **Session 1.3: Subscriptions & Collaborators (Goals 2 & 5)** *(~1.5 hrs est.)*
   - Subscription CRUD, archive/restore, collaborator add/remove (admin-only), "my subscriptions" scoped list, frontend views.
-- **Session 1.4: Invoices, Lifecycle & Audit Trail (Goals 3, 4 & 9)** *(~1.5 hrs est. — core)*
+- **Session 1.4: Invoices, Lifecycle & Audit Trail (Goals 3, 4 & 9)** *(~1.5 hrs est. - core)*
   - Invoice CRUD, `Draft → Issued → Paid` / `Void` state machine, credit notes, append-only `InvoiceEvent` timeline.
 
-### Day 2 (~6 hours) — Search, Bulk Ops, Dashboard, Alerts & Deployment
+### Day 2 (~6 hours) - Search, Bulk Ops, Dashboard, Alerts & Deployment
 - **Session 2.1: Finish Invoice UI + Server-Side Search (Goals 3, 4, 6 & 9)** *(~1.5 hrs est.)*
   - Invoice detail/timeline UI, cross-subscription invoice list with server-side search, filters, sorting, and pagination.
 - **Session 2.2: Bulk Invoice Generation & CSV Export (Goal 7)** *(~1 hr est.)*

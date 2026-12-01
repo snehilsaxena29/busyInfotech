@@ -1,4 +1,4 @@
-# AI prompts
+﻿# AI prompts
 
 The prompts you actually used, in the order you used them, grouped by what you were trying to achieve. For each significant one: what you asked, what you got back, and what you had to correct.
 
@@ -10,7 +10,7 @@ If you did not use AI at all, say so here, and describe your process instead.
 
 ## Phase 1: Project Setup & Schema Design
 
-### Prompt 1.1 — Architecture & Stack Discussion
+### Prompt 1.1 - Architecture & Stack Discussion
 **Prompt:**
 > We are building a Subscription Billing system which is an assignment for a placement drive. I'm thinking of an Express backend with PostgreSQL and a React frontend. Do we need caching, and how should we structure the stack and build order?
 
@@ -22,7 +22,7 @@ Locked in the stack without caching and agreed on incremental Git commits and up
 
 ---
 
-### Prompt 1.2 — Monorepo Scaffold
+### Prompt 1.2 - Monorepo Scaffold
 **Prompt:**
 > Create a new folder in the root and set up the monorepo in that with an Express backend and React frontend (TypeScript). Configure Prisma with PostgreSQL and add shadcn/ui and Tailwind.
 
@@ -34,7 +34,7 @@ During the initial `npm run build`, the Vite 8 / TypeScript 7 (`~7.0.2`) client 
 
 ---
 
-### Prompt 1.3 — Full PostgreSQL Prisma Schema & Initial Migration
+### Prompt 1.3 - Full PostgreSQL Prisma Schema & Initial Migration
 **Prompt:**
 > Set up the full Prisma schema covering all 10 assignment requirements and run the initial migration against the remote PostgreSQL database.
 
@@ -48,7 +48,7 @@ The IDE's Prisma extension showed a warning on `url = env("DATABASE_URL")` becau
 
 ## Phase 2: Auth & Roles
 
-### Prompt 2.1 — JWT Auth, Role Guards & Login UI
+### Prompt 2.1 - JWT Auth, Role Guards & Login UI
 **Prompt:**
 > Set up Phase 2 (auth and roles): login and register endpoints along with JWT middleware, role guards, and a React frontend for login/auth and app navigation.
 
@@ -62,7 +62,7 @@ Verified `npm run build` compiles both `server` and `client` cleanly. Confirmed 
 
 ## Phase 3: Subscriptions & Collaborators
 
-### Prompt 3.1 — Subscriptions CRUD, Archive/Restore & Collaborators
+### Prompt 3.1 - Subscriptions CRUD, Archive/Restore & Collaborators
 **Prompt:**
 > Build Phase 3 (subscriptions and collaborators): CRUD API with archive/restore, server-side ownership enforcement, collaborator management, and the frontend list, create/edit dialog, and detail page.
 
@@ -76,7 +76,7 @@ Reviewed the authorization split (`requireRole` vs `assertSubscriptionAccess`), 
 
 ## Phase 4: Invoices, Lifecycle State Machine, Credit Notes & Timeline
 
-### Prompt 4.1 — Invoice CRUD, State Machine, Credit Notes & Immutable Timeline
+### Prompt 4.1 - Invoice CRUD, State Machine, Credit Notes & Immutable Timeline
 **Prompt:**
 > Implement Phase 4: Invoices CRUD APIs, lifecycle state machine (`Draft → Issued → Paid`, `Void` with reason, `CreditNote` on `Paid`), append-only audit trail (`InvoiceEvent`), server-side rejection with clear error messages, and frontend UI (invoice list on subscription detail + `InvoiceDetailPage` with lifecycle buttons and timeline view).
 
@@ -90,7 +90,7 @@ Confirmed `issue`/`pay`/`void`/`credit-note` routes are gated by `requireRole('B
 
 ## Phase 5: Collaborators & Demo Seed Data
 
-### Prompt 5.1 — Collaborator Indicator & Demo Seed Script
+### Prompt 5.1 - Collaborator Indicator & Demo Seed Script
 **Prompt:**
 > Check that all collaborator features are complete, add a clear Collaborator label in the subscriptions list, and create a seed script with demo users, subscriptions, invoices, credit notes, and timeline history.
 
@@ -104,7 +104,7 @@ Ran `npx prisma db seed` against the remote Neon PostgreSQL database and confirm
 
 ## Phase 6: Server-Side Invoice Search, Filter, Sort & Pagination
 
-### Prompt 6.1 — Finding Invoices on the Server
+### Prompt 6.1 - Finding Invoices on the Server
 **Prompt:**
 > Build server-side invoice search (customer name and billing email), filters (status, overdue, owning account manager), sorting (due date, amount, status), and pagination with total match counts, plus the `InvoicesPage` UI.
 
@@ -118,7 +118,7 @@ Confirmed `npm run build` compiled cleanly and verified pagination (`14` total i
 
 ## Phase 7: Bulk Generation, CSV Export & Theme Toggle
 
-### Prompt 7.1 — Bulk Invoice Generation, Receivables CSV & Voice Theme Toggle
+### Prompt 7.1 - Bulk Invoice Generation, Receivables CSV & Voice Theme Toggle
 **Prompt:**
 > Implement bulk invoice generation with a per-subscription report (generated/skipped/failed), receivables CSV export, a React-only light/dark mode toggle using `useState`, `useEffect`, and `SpeechRecognition`, and expand dummy seed data for testing.
 
@@ -132,7 +132,7 @@ Reviewed edge cases in `bulkGenerateCurrentPeriodInvoices` (per-subscription `tr
 
 ## Phase 8: Dashboard
 
-### Prompt 8.1 — Dashboard Aggregations, Breakdowns & 8-Week Chart
+### Prompt 8.1 - Dashboard Aggregations, Breakdowns & 8-Week Chart
 **Prompt:**
 > Build the Dashboard backend (`/api/dashboard`) and frontend (`DashboardPage.tsx`) with headline numbers (issued this month, collected this month, receivables, overdue), breakdowns by status and plan, and an 8-week revenue chart.
 
