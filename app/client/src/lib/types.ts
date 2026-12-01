@@ -201,3 +201,25 @@ export interface DashboardData {
     revenue: number;
   }>;
 }
+
+export interface OverdueAlert {
+  id: string;
+  subscriptionId: string;
+  periodStart: string;
+  periodEnd: string;
+  amount: string;
+  dueDate: string;
+  status: InvoiceStatus;
+  subscription: {
+    id: string;
+    customerName: string;
+    billingEmail: string;
+    planName: string;
+    owner: Pick<User, 'id' | 'name' | 'email'>;
+  };
+}
+
+export interface AlertsResponse {
+  count: number;
+  alerts: OverdueAlert[];
+}

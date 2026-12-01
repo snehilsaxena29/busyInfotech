@@ -6,6 +6,7 @@ import { usersRouter } from './routes/users.js';
 import { subscriptionsRouter } from './routes/subscriptions.js';
 import { invoicesRouter } from './routes/invoices.js';
 import { dashboardRouter } from './routes/dashboard.js';
+import { alertsRouter } from './routes/alerts.js';
 import { errorHandler } from './lib/errors.js';
 
 const app = express();
@@ -28,6 +29,7 @@ app.use('/api/users', usersRouter);
 app.use('/api/subscriptions', subscriptionsRouter);
 app.use('/api/invoices', invoicesRouter);
 app.use('/api/dashboard', dashboardRouter);
+app.use('/api/alerts', alertsRouter);
 
 app.use(errorHandler);
 
