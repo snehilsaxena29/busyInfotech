@@ -19,18 +19,18 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 
 ## Decision 3
 
-- **Chose:**
-- **Rejected:**
-- **Why:**
+- **Chose:** Two separate permission checks: a role check (`requireRole`) for admin-only actions, plus a subscription check (`assertSubscriptionAccess`) that verifies whether a manager owns or collaborates on a specific subscription. We also put the login check (`requireAuth`) at the top of each router.
+- **Rejected:** Repeating ownership `if` checks inside every route, or only checking the user's role without checking which subscription they are touching.
+- **Why:** Checking only a user's role cannot tell us whether an Account Manager is allowed to edit a specific customer's subscription. Keeping these two checks separate makes the code easier to reuse and read, and putting the login check at the top of the router ensures every route is protected by default.
 
 ## Decision 4
 
-- **Chose:**
-- **Rejected:**
-- **Why:**
+- **Chose:** Exact decimal numbers (`Decimal(12, 2)`) for money, and an `archivedAt` date instead of deleting subscriptions.
+- **Rejected:** Regular floating-point numbers for money, or deleting cancelled subscriptions from the database.
+- **Why:** Regular decimal numbers in JavaScript can have tiny rounding errors in totals, so exact decimals keep billing amounts accurate. Using an `archivedAt` date instead of deleting keeps all past invoices intact and lets admins restore a subscription later.
 
 ## Decision 5
 
-- **Chose:**
-- **Rejected:**
-- **Why:**
+- **Chose:** Saving every invoice change and credit note in its own uneditable history table (`InvoiceEvent` and `CreditNote`) inside the same database transaction as the invoice update.
+- **Rejected:** Storing history in a plain text/JSON field on the invoice, or letting admins edit paid invoices directly.
+- **Why:** Paid invoices must never be altered, and the activity timeline cannot be edited or deleted by anyone. Saving the invoice change and its history entry together in one transaction guarantees they never get out of sync.

@@ -8,6 +8,7 @@ import {
   getInvoiceWithAccess,
   isInvoiceOverdue,
   issueInvoice,
+  listInvoices,
   markInvoicePaid,
   updateInvoice,
   voidInvoice,
@@ -54,6 +55,30 @@ const creditNoteSchema = z.object({
 
 const noteSchema = z.object({
   note: z.string().trim().min(1, 'Note cannot be empty').max(1000),
+});
+
+const listInvoicesQuerySchema = z.object({
+  search: z.string().trim().optional(),
+  status: z.enum(['DRAFT', 'ISSUED', 'PAID', 'VOID']).optional(),
+  overdue: z
+    .enum(['true', 'false'])
+    .transform((v) => v === 'true')
+    .optional(),
+  ownerId: z.string().uuid().optional(),
+  sortBy: z.enum(['dueDate', 'amount', 'status']).default('dueDate'),
+  sortOrder: z.enum(['asc', 'desc']).default('desc'),
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(10),
+});
+
+invoicesRouter.get('/', async (req, res, next) => {
+  try {
+    const query = listInvoicesQuerySchema.parse(req.query);
+    const result = await listInvoices(req.user!, query);
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
 });
 
 invoicesRouter.get('/:id', async (req, res, next) => {

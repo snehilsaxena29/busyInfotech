@@ -13,6 +13,115 @@ export function isInvoiceOverdue(invoice: {
   return dueUtc < todayUtc;
 }
 
+export interface ListInvoicesParams {
+  search?: string;
+  status?: InvoiceStatus;
+  overdue?: boolean;
+  ownerId?: string;
+  sortBy: 'dueDate' | 'amount' | 'status';
+  sortOrder: 'asc' | 'desc';
+  page: number;
+  pageSize: number;
+}
+
+export async function listInvoices(user: AuthUser, params: ListInvoicesParams) {
+  const todayUtcStart = new Date(new Date().toISOString().slice(0, 10));
+
+  const andConditions: Prisma.InvoiceWhereInput[] = [];
+
+  if (user.role !== 'BILLING_ADMIN') {
+    andConditions.push({
+      subscription: {
+        OR: [
+          { ownerId: user.id },
+          { collaborators: { some: { userId: user.id } } },
+        ],
+      },
+    });
+  }
+
+  if (params.search) {
+    andConditions.push({
+      subscription: {
+        OR: [
+          { customerName: { contains: params.search, mode: 'insensitive' } },
+          { billingEmail: { contains: params.search, mode: 'insensitive' } },
+        ],
+      },
+    });
+  }
+
+  if (params.status) {
+    andConditions.push({ status: params.status });
+  }
+
+  if (params.overdue === true) {
+    andConditions.push({
+      status: 'ISSUED',
+      dueDate: { lt: todayUtcStart },
+    });
+  } else if (params.overdue === false) {
+    andConditions.push({
+      NOT: {
+        status: 'ISSUED',
+        dueDate: { lt: todayUtcStart },
+      },
+    });
+  }
+
+  if (params.ownerId) {
+    andConditions.push({
+      subscription: { ownerId: params.ownerId },
+    });
+  }
+
+  const where: Prisma.InvoiceWhereInput =
+    andConditions.length > 0 ? { AND: andConditions } : {};
+
+  const orderBy: Prisma.InvoiceOrderByWithRelationInput[] = [
+    { [params.sortBy]: params.sortOrder },
+    { createdAt: 'desc' },
+  ];
+
+  const skip = (params.page - 1) * params.pageSize;
+
+  const [rows, total] = await Promise.all([
+    prisma.invoice.findMany({
+      where,
+      orderBy,
+      skip,
+      take: params.pageSize,
+      include: {
+        subscription: {
+          select: {
+            id: true,
+            customerName: true,
+            billingEmail: true,
+            planName: true,
+            billingCycle: true,
+            ownerId: true,
+            owner: { select: { id: true, name: true, email: true } },
+          },
+        },
+      },
+    }),
+    prisma.invoice.count({ where }),
+  ]);
+
+  return {
+    invoices: rows.map((inv) => ({
+      ...inv,
+      isOverdue: isInvoiceOverdue(inv),
+    })),
+    pagination: {
+      page: params.page,
+      pageSize: params.pageSize,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / params.pageSize)),
+    },
+  };
+}
+
 export async function getInvoiceWithAccess(user: AuthUser, invoiceId: string) {
   const invoice = await prisma.invoice.findUnique({
     where: { id: invoiceId },

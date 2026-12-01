@@ -43,3 +43,59 @@ A complete `schema.prisma` with `User` (`BILLING_ADMIN`, `ACCOUNT_MANAGER`), `Su
 
 **What I noted / verified:**
 The IDE's Prisma extension showed a warning on `url = env("DATABASE_URL")` because the extension targets Prisma 7+, while the project uses stable Prisma `6.19.3` where `url` in `schema.prisma` is required. Verified `prisma migrate dev` and `prisma generate` both succeeded cleanly.
+
+---
+
+## Phase 2: Auth & Roles
+
+### Prompt 2.1 — JWT Auth, Role Guards & Login UI
+**Prompt:**
+> Set up Phase 2 (auth and roles): login and register endpoints along with JWT middleware, role guards, and a React frontend for login/auth and app navigation.
+
+**What I got:**
+Express auth routes (`/api/auth/register`, `/api/auth/login`, `/api/auth/me`, `/api/users`), `requireAuth` and `requireRole` middleware, `assertSubscriptionAccess` helper, plus a React `AuthContext`, `ProtectedRoute`, `AppLayout` sidebar shell, and `LoginPage`.
+
+**What I noted / verified:**
+Verified `npm run build` compiles both `server` and `client` cleanly. Confirmed `requireAuth` fetches the user from PostgreSQL on each request so deleted or role-changed accounts are caught immediately.
+
+---
+
+## Phase 3: Subscriptions & Collaborators
+
+### Prompt 3.1 — Subscriptions CRUD, Archive/Restore & Collaborators
+**Prompt:**
+> Build Phase 3 (subscriptions and collaborators): CRUD API with archive/restore, server-side ownership enforcement, collaborator management, and the frontend list, create/edit dialog, and detail page.
+
+**What I got:**
+`/api/subscriptions` router with role-scoped listing, `assertSubscriptionAccess` on detail/edit, `BILLING_ADMIN`-only archive/restore and collaborator add/remove endpoints, plus `SubscriptionsPage`, `SubscriptionFormDialog`, and `SubscriptionDetailPage`.
+
+**What I verified:**
+Reviewed the authorization split (`requireRole` vs `assertSubscriptionAccess`), confirmed collaborators can edit subscription fields (except reassigning `ownerId`, which is admin-only), and verified `npm run build` passes.
+
+---
+
+## Phase 4: Invoices, Lifecycle State Machine, Credit Notes & Timeline
+
+### Prompt 4.1 — Invoice CRUD, State Machine, Credit Notes & Immutable Timeline
+**Prompt:**
+> Implement Phase 4: Invoices CRUD APIs, lifecycle state machine (`Draft → Issued → Paid`, `Void` with reason, `CreditNote` on `Paid`), append-only audit trail (`InvoiceEvent`), server-side rejection with clear error messages, and frontend UI (invoice list on subscription detail + `InvoiceDetailPage` with lifecycle buttons and timeline view).
+
+**What I got:**
+`invoiceService.ts` with transactional state transitions and `InvoiceEvent` logging, `/api/invoices` router with `BILLING_ADMIN` guards on lifecycle/credit-note actions, `InvoiceFormDialog`, `InvoiceStatusBadge`, updated `SubscriptionDetailPage`, and `InvoiceDetailPage`.
+
+**What I verified:**
+Confirmed `issue`/`pay`/`void`/`credit-note` routes are gated by `requireRole('BILLING_ADMIN')`, verified `dueDate` remains editable until `PAID` (clearing `alertDismissedAt` and logging `DUE_DATE_CHANGED`), and verified `npm run build` compiles both `server` and `client`.
+
+---
+
+## Phase 5: Collaborators & Demo Seed Data
+
+### Prompt 5.1 — Collaborator Indicator & Demo Seed Script
+**Prompt:**
+> Check that all collaborator features are complete, add a clear Collaborator label in the subscriptions list, and create a seed script with demo users, subscriptions, invoices, credit notes, and timeline history.
+
+**What I got:**
+Added a "Collaborator" label on `SubscriptionsPage` for shared subscriptions and created `prisma/seed.ts` with 3 demo users (1 Billing Admin, 2 Account Managers), 4 subscriptions (monthly, annual, archived, shared), and invoices in every state (`Draft`, `Issued`, `Overdue`, `Paid` + credit note, `Void`).
+
+**What I verified:**
+Ran `npx prisma db seed` against the remote Neon PostgreSQL database and confirmed the demo records were created cleanly.

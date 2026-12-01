@@ -123,3 +123,34 @@ export interface InvoiceDetail {
   creditNotes: CreditNote[];
   events: InvoiceEvent[];
 }
+
+export interface InvoiceListItem {
+  id: string;
+  subscriptionId: string;
+  periodStart: string;
+  periodEnd: string;
+  amount: string;
+  dueDate: string;
+  status: InvoiceStatus;
+  isOverdue: boolean;
+  createdAt: string;
+  subscription: {
+    id: string;
+    customerName: string;
+    billingEmail: string;
+    planName: string;
+    billingCycle: BillingCycle;
+    ownerId: string;
+    owner: Pick<User, 'id' | 'name' | 'email'>;
+  };
+}
+
+export interface InvoiceListResponse {
+  invoices: InvoiceListItem[];
+  pagination: {
+    page: number;
+    pageSize: number;
+    total: number;
+    totalPages: number;
+  };
+}

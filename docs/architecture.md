@@ -2,7 +2,7 @@
 
 ## Moving pieces and how they talk to each other
 - **Client (`app/client`)**: React + TypeScript + Vite single-page application styled with Tailwind CSS and `shadcn/ui`. Communicates with the backend over HTTPS using JSON REST endpoints (`/api/*`) and attaches a JWT `Authorization: Bearer <token>` header for authenticated requests.
-- **Server (`app/server`)**: Express + TypeScript REST API structured into routes, middleware (JWT auth, role/ownership guards, Zod request validation, centralized error handling), and domain services (invoice lifecycle state machine, bulk generation, dashboard aggregations). Talks to PostgreSQL via Prisma Client.
+- **Server (`app/server`)**: Express + TypeScript REST API structured into routes (`auth`, `users`, `subscriptions`, `invoices`), middleware (JWT auth, role/ownership guards, Zod request validation, centralized error handling), and domain services (`invoiceService` state machine + transactional audit logging). Talks to PostgreSQL via Prisma Client.
 - **Database**: Managed PostgreSQL (Neon) storing users, subscriptions, collaborators, invoices, credit notes, and the append-only invoice event timeline.
 
 ## Where each piece runs
@@ -11,7 +11,13 @@
 - **Database**: Neon managed PostgreSQL.
 
 ## Request path for one representative user action (end to end)
-*(To be completed once the first domain endpoint—e.g. `POST /api/invoices/:id/issue` or `POST /api/subscriptions`—is implemented in Phase 2/3.)*
+**Example: Updating a subscription (`PATCH /api/subscriptions/:id`)**
+1. **Browser (`SubscriptionFormDialog.tsx`)**: User submits the edit form; `api.patch('/api/subscriptions/:id', payload)` attaches `Authorization: Bearer <jwt>` from `localStorage`.
+2. **Express Router (`subscriptions.ts`)**: Router-level `requireAuth` middleware verifies the JWT signature, loads the user from PostgreSQL (`User`), and attaches `req.user` (failing closed with `401` if invalid).
+3. **Authorization (`assertSubscriptionAccess`)**: Checks whether `req.user` is a `BILLING_ADMIN`, the subscription's `ownerId`, or listed in `SubscriptionCollaborator` (returning `404` if missing, `403` if unauthorized).
+4. **Validation & Business Rules**: Zod parses and validates exact decimal `price` and fields; if `ownerId` is being changed, the handler verifies `req.user.role === 'BILLING_ADMIN'`.
+5. **Persistence (`Prisma → PostgreSQL`)**: Prisma executes the `UPDATE` on `Subscription` and returns the updated record with `owner`, `collaborators`, and `_count.invoices`.
+6. **Response**: Express returns `200 OK` JSON; the React list/detail page refreshes state. Any thrown `AppError` or `ZodError` is caught by `errorHandler` and returned as `{ error: string }` with the appropriate 4xx status.
 
 ## What we decided *not* to build, and why
 - **Caching layer (e.g., Redis)**: Unnecessary for a few hundred customers; indexed PostgreSQL queries run in single-digit milliseconds, and avoiding a cache eliminates stale-read risks on financial state and extra deployment overhead.

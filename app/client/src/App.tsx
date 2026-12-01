@@ -6,6 +6,7 @@ import { LoginPage } from '@/pages/LoginPage';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { SubscriptionsPage } from '@/pages/SubscriptionsPage';
 import { SubscriptionDetailPage } from '@/pages/SubscriptionDetailPage';
+import { InvoicesPage } from '@/pages/InvoicesPage';
 import { InvoiceDetailPage } from '@/pages/InvoiceDetailPage';
 
 function ComingSoon({ title }: { title: string }) {
@@ -31,10 +32,7 @@ export function App() {
                 path="/subscriptions/:id"
                 element={<SubscriptionDetailPage />}
               />
-              <Route
-                path="/invoices"
-                element={<ComingSoon title="Invoices" />}
-              />
+              <Route path="/invoices" element={<InvoicesPage />} />
               <Route path="/invoices/:id" element={<InvoiceDetailPage />} />
               <Route
                 path="/alerts"

@@ -34,10 +34,10 @@
 ## Estimated vs Actual
 | Phase | Estimated | Actual | Notes |
 |---|---|---|---|
-| Phase 1: Setup & Schema | ~1.5 hrs | ~0.5 hrs | Monorepo, Prisma schema, and Neon migration completed cleanly (resolved TS 7 `baseUrl` config error). |
-| Phase 2: Auth & Roles | ~1.5 hrs | *Pending* | |
-| Phase 3: Subscriptions & Collaborators | ~1.5 hrs | *Pending* | |
-| Phase 4: Invoices, Lifecycle & Timeline | ~2.0 hrs | *Pending* | |
+| Phase 1: Setup & Schema | ~1.5 hrs | ~0.5 hrs | Set up the project folders, database tables, and demo seed data (`seed.ts`). |
+| Phase 2: Auth & Roles | ~1.5 hrs | ~0.5 hrs | Sign up, sign in, login checks, role permissions, and login screen. |
+| Phase 3: Subscriptions & Collaborators | ~1.5 hrs | ~0.5 hrs | Create/edit/archive subscriptions, add/remove collaborators, and show each manager's own + shared subscriptions. |
+| Phase 4: Invoices, Lifecycle & Timeline | ~2.0 hrs | ~0.75 hrs | Create/edit invoices, status rules (`Draft → Issued → Paid` / `Void`), credit notes, and uneditable activity history. |
 | Phase 5: Search, Filter, Sort, Paginate | ~1.0 hr | *Pending* | |
 | Phase 6: Bulk Generation & CSV | ~1.0 hr | *Pending* | |
 | Phase 7: Dashboard & Overdue Alerts | ~1.5 hrs | *Pending* | |
