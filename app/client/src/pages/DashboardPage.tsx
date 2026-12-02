@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   Clock,
@@ -175,7 +175,13 @@ export function DashboardPage() {
                 data={weeklyRevenue}
                 margin={{ top: 10, right: 16, left: 0, bottom: 0 }}
               >
-                <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                <defs>
+                  <linearGradient id="burgundyRose" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#4B071D" stopOpacity={0.95} />
+                    <stop offset="100%" stopColor="#C98A99" stopOpacity={0.85} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
                 <XAxis
                   dataKey="label"
                   tick={{ fontSize: 12 }}
@@ -187,6 +193,12 @@ export function DashboardPage() {
                   className="text-muted-foreground"
                 />
                 <Tooltip
+                  contentStyle={{
+                    backgroundColor: 'var(--popover)',
+                    borderColor: 'var(--border)',
+                    color: 'var(--popover-foreground)',
+                    borderRadius: '0.5rem',
+                  }}
                   formatter={(value: unknown) => [
                     formatCurrency(Number(value ?? 0)),
                     'Revenue Collected',
@@ -195,8 +207,7 @@ export function DashboardPage() {
                 />
                 <Bar
                   dataKey="revenue"
-                  fill="currentColor"
-                  className="fill-primary"
+                  fill="url(#burgundyRose)"
                   radius={[4, 4, 0, 0]}
                 />
               </BarChart>

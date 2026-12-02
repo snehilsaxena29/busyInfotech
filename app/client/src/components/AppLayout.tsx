@@ -24,10 +24,10 @@ export function AppLayout() {
   const { alertCount } = useAlerts();
 
   return (
-    <div className="min-h-screen bg-muted/30 flex flex-col md:flex-row">
-      <aside className="w-full md:w-64 bg-background border-b md:border-b-0 md:border-r flex flex-col justify-between">
+    <div className="min-h-screen bg-background flex flex-col md:flex-row">
+      <aside className="w-full md:w-64 bg-sidebar text-sidebar-foreground border-b md:border-b-0 md:border-r border-sidebar-border flex flex-col justify-between">
         <div>
-          <div className="px-6 py-5 border-b">
+          <div className="px-6 py-5 border-b border-sidebar-border">
             <h1 className="text-lg font-semibold tracking-tight">
               Billing Portal
             </h1>
@@ -46,8 +46,8 @@ export function AppLayout() {
                   className={({ isActive }) =>
                     `flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
                       isActive
-                        ? 'bg-primary text-primary-foreground'
-                        : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                        ? 'bg-sidebar-primary text-sidebar-primary-foreground shadow-xs'
+                        : 'text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
                     }`
                   }
                 >
