@@ -60,6 +60,6 @@ About 6.5 hours across 2 days (roughly 4.5 hours on core backend/frontend phases
 
 ## What are you least happy with in this codebase, and why?
 
-1. **Bulk generation concurrency**: `bulkGenerateCurrentPeriodInvoices` checks for an existing non-void invoice in application code before inserting rather than using a PostgreSQL partial unique index, so simultaneous clicks by two admins could theoretically create a duplicate draft.
+1. **Bulk generation concurrency**: `bulkGenerateCurrentPeriodInvoices` checks for an existing non void invoice in application code before inserting rather than using a PostgreSQL partial unique index, so simultaneous clicks by two admins could theoretically create a duplicate draft.
 2. **In-memory dashboard aggregation**: `dashboardService.ts` fetches the viewer's accessible invoices in one query and aggregates in memory with `Prisma.Decimal`. It's fast for hundreds of customers, but would need to be rewritten as SQL aggregates at 100x scale.
 3. **No automated test suite yet**: Verification was done through TypeScript builds, API script checks, and manual end-to-end testing rather than a committed test suite.
