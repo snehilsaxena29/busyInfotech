@@ -1,4 +1,4 @@
-﻿# AI prompts
+# AI prompts
 
 The prompts you actually used, in the order you used them, grouped by what you were trying to achieve. For each significant one: what you asked, what you got back, and what you had to correct.
 
@@ -141,3 +141,29 @@ Reviewed edge cases in `bulkGenerateCurrentPeriodInvoices` (per-subscription `tr
 
 **What I verified:**
 Reviewed how each headline metric is calculated (`issuedAt` for issued this month, `paidAt` for collected, `ISSUED` for receivables, `ISSUED` + `dueDate < today` for overdue) and verified `npm run build` passes cleanly.
+
+---
+
+## Phase 9: Overdue Alerts & Login Polish
+
+### Prompt 9.1 - Overdue Invoice Alerts, Dismiss & Reappear Logic
+**Prompt:**
+> Build Phase 9 (overdue alerts): alert query, admin-only dismiss endpoint, reappear logic when `dueDate` changes, `AlertsPage` UI, and a live count badge in the navigation.
+
+**What I got:**
+`/api/alerts` (`GET` and `POST /:invoiceId/dismiss`), `AlertsContext.tsx` keeping the sidebar badge in sync across pages, and `AlertsPage.tsx`, paired with the `dueDate`-change reset of `alertDismissedAt` in `invoiceService.ts`.
+
+**What I verified:**
+Confirmed `npm run build` compiles both `server` and `client` cleanly and verified `InvoiceDetailPage` refreshes the alert badge after `Pay`, `Void`, or `Change Due Date` actions.
+
+---
+
+### Prompt 9.2 - Demo Login Quick-Fill & OTP Trade-off
+**Prompt:**
+> Add demo quick-fill buttons on the login page to save time during testing, and advise whether we should add email OTP verification on registration.
+
+**What I got:**
+Added **Demo Admin** (`admin@billing.demo`) and **Demo Manager** (`alex@billing.demo`) quick-fill buttons to `LoginPage.tsx`, and decided against adding email OTP since it is not required and would block reviewers testing with sample emails.
+
+**What I verified:**
+Verified `npm run build --workspace=client` passes cleanly.

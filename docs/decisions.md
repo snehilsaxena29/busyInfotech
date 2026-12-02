@@ -1,4 +1,4 @@
-﻿# Decisions
+# Decisions
 
 Log the decisions that actually shaped this codebase - the ones where a real alternative existed and
 you picked one. At least five entries. For each: what you chose, what you rejected, and why. At least
@@ -46,3 +46,10 @@ below, not necessarily the last one; add a **Later reversed:** line to whichever
 - **Chose:** Loading the viewer's accessible invoices in a single database query and computing the dashboard totals, breakdowns, and 8-week chart in one loop using `Prisma.Decimal`.
 - **Rejected:** Running 6 or more separate `COUNT`/`SUM`/`GROUP BY` database queries on every dashboard load.
 - **Why:** For a few hundred customers, one database query + a single in-memory loop is simpler, avoids multiple round-trips to the remote database, and keeps exact decimal math. At 100x more data, we would replace this with SQL `GROUP BY` and conditional `SUM` queries in PostgreSQL.
+
+## Decision 8
+
+- **Chose:** Deferring `prisma/seed.ts` until the final deployment phase so we could focus on core APIs and UI first.
+- **Rejected:** Writing and running a seed script in Phase 1 before any routes or UI existed.
+- **Why:** In Phase 1 there were no pages to view the seeded data, so building a full seed script upfront felt premature.
+- **Later reversed:** After finishing Phase 5 (Collaborators), we reversed this and created `seed.ts` immediately (and expanded it in Phase 7 to 10 subscriptions and 14 invoices) because testing pagination, role-scoping, overdue alerts, and charts manually without realistic multi-user data was slowing us down.

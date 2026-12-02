@@ -134,6 +134,40 @@ export function LoginPage() {
                   ? 'Sign in'
                   : 'Create account'}
             </Button>
+
+            {mode === 'login' && (
+              <div className="pt-2 border-t space-y-2">
+                <p className="text-xs text-muted-foreground text-center">
+                  Quick-fill demo credentials
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setEmail('admin@billing.demo');
+                      setPassword('Password123!');
+                      setError(null);
+                    }}
+                  >
+                    Demo Admin
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setEmail('alex@billing.demo');
+                      setPassword('Password123!');
+                      setError(null);
+                    }}
+                  >
+                    Demo Manager
+                  </Button>
+                </div>
+              </div>
+            )}
           </form>
 
           <div className="mt-4 text-center text-sm text-muted-foreground">
