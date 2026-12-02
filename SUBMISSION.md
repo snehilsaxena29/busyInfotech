@@ -9,7 +9,7 @@ Fill this in and commit it. This is the first file we open.
 
 ## Notes for the reviewer
 
-- The Express backend runs on Render's free tier, which sleeps after 15 minutes of inactivity. The first request (such as signing in) may take 30-60 seconds while the server wakes up.
+- The Express backend runs on **Render's free tier**, which sleeps after 15 minutes of inactivity. The **first request (such as signing in) may take 30-60 seconds** while the server wakes up.
 - The login page includes **Demo Admin** and **Demo Manager** quick-fill buttons so you can test both roles right away.
 - The database is pre-seeded with 10 subscriptions (active and archived) and 14 invoices across `Draft`, `Issued`, `Overdue`, `Paid` (with a credit note), and `Void` states.
 
