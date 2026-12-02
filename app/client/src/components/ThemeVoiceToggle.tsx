@@ -1,6 +1,7 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Mic, MicOff, Moon, Sun } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 type Theme = 'light' | 'dark';
 
@@ -8,12 +9,17 @@ interface SpeechRecognitionResultEventLike {
   results: ArrayLike<ArrayLike<{ transcript: string }>>;
 }
 
+interface SpeechRecognitionErrorEventLike {
+  error: string;
+  message?: string;
+}
+
 interface SpeechRecognitionInstance {
   continuous: boolean;
   interimResults: boolean;
   lang: string;
   onresult: ((event: SpeechRecognitionResultEventLike) => void) | null;
-  onerror: (() => void) | null;
+  onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null;
   onend: (() => void) | null;
   start: () => void;
   stop: () => void;
@@ -29,6 +35,39 @@ function getSpeechRecognition(): SpeechRecognitionConstructor | null {
   return win.SpeechRecognition || win.webkitSpeechRecognition || null;
 }
 
+function mapSpeechError(code: string): { msg: string; fatal: boolean } {
+  switch (code) {
+    case 'not-allowed':
+    case 'service-not-allowed':
+      return {
+        msg: 'Microphone access blocked. Allow mic permission or use the command box below.',
+        fatal: true,
+      };
+    case 'network':
+      return {
+        msg: 'Browser speech service unreachable (network/browser blocked). Use the command box below.',
+        fatal: true,
+      };
+    case 'audio-capture':
+      return {
+        msg: 'No microphone detected. Use the command box below.',
+        fatal: true,
+      };
+    case 'no-speech':
+      return {
+        msg: 'No speech detected. Try again or type "dark" / "light" below.',
+        fatal: false,
+      };
+    case 'aborted':
+      return { msg: 'Voice listening stopped.', fatal: false };
+    default:
+      return {
+        msg: `Voice error (${code}). Use the command box below.`,
+        fatal: true,
+      };
+  }
+}
+
 export function ThemeVoiceToggle() {
   const [theme, setTheme] = useState<Theme>(() => {
     const saved = localStorage.getItem('billing_theme');
@@ -39,6 +78,8 @@ export function ThemeVoiceToggle() {
   });
   const [listening, setListening] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [showFallback, setShowFallback] = useState(false);
+  const [fallbackText, setFallbackText] = useState('');
 
   useEffect(() => {
     const root = document.documentElement;
@@ -50,12 +91,56 @@ export function ThemeVoiceToggle() {
     localStorage.setItem('billing_theme', theme);
   }, [theme]);
 
+  // Keyboard fallback shortcut: Alt+T toggles theme
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.altKey && e.key.toLowerCase() === 't') {
+        e.preventDefault();
+        setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  function applyCommand(raw: string): boolean {
+    const cmd = raw.toLowerCase().trim();
+    if (cmd.includes('dark') || cmd.includes('night')) {
+      setTheme('dark');
+      setStatusMsg('Switched to dark mode');
+      return true;
+    }
+    if (cmd.includes('light') || cmd.includes('day')) {
+      setTheme('light');
+      setStatusMsg('Switched to light mode');
+      return true;
+    }
+    if (cmd.includes('toggle') || cmd.includes('switch')) {
+      setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+      setStatusMsg('Toggled theme');
+      return true;
+    }
+    return false;
+  }
+
   useEffect(() => {
     if (!listening) return;
 
     const SpeechRec = getSpeechRecognition();
     if (!SpeechRec) {
-      setStatusMsg('Speech recognition is not supported in this browser.');
+      setStatusMsg(
+        'Speech recognition is not supported in this browser. Use the command box below (or Alt+T).'
+      );
+      setShowFallback(true);
+      setListening(false);
+      return;
+    }
+
+    if (!window.isSecureContext) {
+      setStatusMsg(
+        'Voice recognition requires HTTPS or localhost. Use the command box below (or Alt+T).'
+      );
+      setShowFallback(true);
       setListening(false);
       return;
     }
@@ -66,25 +151,18 @@ export function ThemeVoiceToggle() {
     recognition.lang = 'en-US';
 
     recognition.onresult = (event) => {
-      const transcript =
-        event.results?.[0]?.[0]?.transcript?.toLowerCase().trim() || '';
-
-      if (transcript.includes('dark') || transcript.includes('night')) {
-        setTheme('dark');
-        setStatusMsg('Switched to dark mode');
-      } else if (transcript.includes('light') || transcript.includes('day')) {
-        setTheme('light');
-        setStatusMsg('Switched to light mode');
-      } else if (transcript.includes('toggle') || transcript.includes('switch')) {
-        setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
-        setStatusMsg('Toggled theme');
-      } else {
+      const transcript = event.results?.[0]?.[0]?.transcript || '';
+      if (!applyCommand(transcript)) {
         setStatusMsg(`Heard "${transcript}" - say "dark" or "light"`);
       }
     };
 
-    recognition.onerror = () => {
-      setStatusMsg('Could not hear command. Try again.');
+    recognition.onerror = (event) => {
+      const { msg, fatal } = mapSpeechError(event?.error || 'unknown');
+      setStatusMsg(msg);
+      if (fatal) {
+        setShowFallback(true);
+      }
       setListening(false);
     };
 
@@ -94,7 +172,11 @@ export function ThemeVoiceToggle() {
 
     try {
       recognition.start();
-    } catch {
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Unable to start microphone';
+      setStatusMsg(`Voice failed to start (${message}). Use the command box below.`);
+      setShowFallback(true);
       setListening(false);
     }
 
@@ -107,14 +189,18 @@ export function ThemeVoiceToggle() {
     };
   }, [listening]);
 
-  useEffect(() => {
-    if (!statusMsg) return;
-    const timer = setTimeout(() => setStatusMsg(null), 3500);
-    return () => clearTimeout(timer);
-  }, [statusMsg]);
+  function handleFallbackSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!fallbackText.trim()) return;
+    if (applyCommand(fallbackText)) {
+      setFallbackText('');
+    } else {
+      setStatusMsg('Unknown command - type "dark", "light", or "toggle"');
+    }
+  }
 
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <div className="flex items-center gap-2">
         <Button
           type="button"
@@ -124,7 +210,7 @@ export function ThemeVoiceToggle() {
           onClick={() =>
             setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
           }
-          title="Toggle light/dark mode"
+          title="Toggle light/dark mode (Alt+T)"
         >
           {theme === 'dark' ? (
             <>
@@ -144,7 +230,11 @@ export function ThemeVoiceToggle() {
           variant={listening ? 'default' : 'outline'}
           size="sm"
           onClick={() => {
-            setStatusMsg(listening ? null : 'Listening... say "dark" or "light"');
+            if (!listening) {
+              setStatusMsg('Listening... say "dark" or "light"');
+            } else {
+              setStatusMsg(null);
+            }
             setListening((prev) => !prev);
           }}
           title='Voice theme toggle (say "dark" or "light")'
@@ -156,10 +246,25 @@ export function ThemeVoiceToggle() {
           )}
         </Button>
       </div>
+
       {statusMsg && (
-        <p className="text-[11px] text-muted-foreground leading-tight">
+        <p className="text-[11px] text-muted-foreground leading-snug">
           {statusMsg}
         </p>
+      )}
+
+      {showFallback && (
+        <form onSubmit={handleFallbackSubmit} className="flex gap-1.5">
+          <Input
+            value={fallbackText}
+            onChange={(e) => setFallbackText(e.target.value)}
+            placeholder='Type "dark" or "light"...'
+            className="h-7 text-xs px-2"
+          />
+          <Button type="submit" size="sm" variant="secondary" className="h-7 px-2 text-xs">
+            Go
+          </Button>
+        </form>
       )}
     </div>
   );
