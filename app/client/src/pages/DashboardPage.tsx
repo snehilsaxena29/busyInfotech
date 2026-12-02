@@ -193,6 +193,12 @@ export function DashboardPage() {
                   className="text-muted-foreground"
                 />
                 <Tooltip
+                  cursor={{
+                    fill: 'var(--accent)',
+                    fillOpacity: 0.45,
+                    stroke: 'var(--border)',
+                    strokeWidth: 1,
+                  }}
                   contentStyle={{
                     backgroundColor: 'var(--popover)',
                     borderColor: 'var(--border)',
